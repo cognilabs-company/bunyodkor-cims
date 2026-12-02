@@ -18,7 +18,7 @@ import type {
 } from "@/types/api";
 import type { RoleCreateRequest as RoleCreate, RoleUpdate } from "@/types/api";
 import toast from "react-hot-toast";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock, ShieldCheck as ShieldCheckIcon } from "lucide-react";
 import { useLanguageStore } from "@/store/languageStore";
 import { translations } from "@/i18n/translations";
 
@@ -109,9 +109,9 @@ const RoleDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" onClose={() => onOpenChange(false)}>
+      <DialogContent tone="violet" className="max-w-2xl" onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>{role ? t("editRole") : t("addRole")}</DialogTitle>
+          <DialogTitle icon={ShieldCheckIcon}>{role ? t("editRole") : t("addRole")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 pt-0 space-y-4">

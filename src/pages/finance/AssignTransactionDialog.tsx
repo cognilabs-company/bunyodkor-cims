@@ -18,7 +18,7 @@ import { transactionService, studentService, contractService } from '@/services/
 import type { TransactionRead, StudentRead, ContractRead } from '@/types/api';
 import { useLanguageStore } from '@/store/languageStore';
 import { AxiosError } from 'axios';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Link2 as Link2Icon } from 'lucide-react';
 import { format } from 'date-fns';
 import { formatNameParts } from '@/lib/name-utils';
 
@@ -119,9 +119,9 @@ export function AssignTransactionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onClose={() => onOpenChange(false)}>
+      <DialogContent tone="amber" onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>{t('assignTransactionTitle').replace('{transactionId}', String(transaction.id))}</DialogTitle>
+          <DialogTitle icon={Link2Icon}>{t('assignTransactionTitle').replace('{transactionId}', String(transaction.id))}</DialogTitle>
           <DialogDescription>
             {t('assignTransactionDescription').replace('{amount}', new Intl.NumberFormat('uz-UZ').format(transaction.amount))}
           </DialogDescription>

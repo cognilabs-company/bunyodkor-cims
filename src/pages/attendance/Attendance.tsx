@@ -43,6 +43,7 @@ import {
 } from "@/services/api.service";
 import type { AttendanceRead, SessionRead } from "@/types/api";
 import { useLanguageStore } from "@/store/languageStore";
+import { statusTone } from "@/lib/tone";
 
 export default function Attendance() {
   const { t } = useLanguageStore();
@@ -466,7 +467,7 @@ export default function Attendance() {
               {filteredAttendances.length > 0 ? (
                 filteredAttendances.map(
                   (attendance: AttendanceRead, idx: number) => (
-                    <TableRow key={attendance.id}>
+                    <TableRow key={attendance.id} tone={statusTone(attendance.status)}>
                       <TableCell>
                         <p className="font-medium">
                           {(page - 1) * 20 + idx + 1}

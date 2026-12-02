@@ -1,14 +1,23 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import type { Tone } from "@/lib/tone";
 
 const Card = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
+  React.HTMLAttributes<HTMLDivElement> & {
+    /** Coloured side line on the card's left edge (see lib/tone). */
+    tone?: Tone | null
+    /** Lift the card slightly on hover. */
+    lift?: boolean
+  }
+>(({ className, tone, lift, ...props }, ref) => (
   <div
     ref={ref}
+    data-tone={tone || undefined}
     className={cn(
-      "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "rounded-xl border bg-card text-card-foreground shadow-sm",
+      tone && "side-line",
+      lift && "side-line-lift",
       className
     )}
     {...props}

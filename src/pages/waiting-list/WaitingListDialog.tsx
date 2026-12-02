@@ -23,7 +23,7 @@ import type {
   GroupRead,
 } from "@/types/api";
 import { useLanguageStore } from "@/store/languageStore";
-import { Loader2 } from "lucide-react";
+import { Loader2, ListPlus as ListPlusIcon } from "lucide-react";
 import { formatGroupSelectLabel } from "@/lib/name-utils";
 
 interface WaitingListDialogProps {
@@ -237,9 +237,9 @@ export function WaitingListDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent tone="amber" className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle icon={ListPlusIcon}>
             {entry
               ? t("editWaitingListEntry") || "Edit Waiting List Entry"
               : t("addToWaitingList") || "Add to Waiting List"}

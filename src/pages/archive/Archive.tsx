@@ -309,7 +309,7 @@ export default function Archive() {
                   disabled={
                     unarchiveMutation.isPending || stats.archived_count === 0
                   }
-                  className="gap-2 border-orange-600 text-orange-600 hover:bg-orange-50 w-full sm:w-auto"
+                  className="gap-2 border-orange-600 text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:hover:bg-orange-500/15 dark:hover:text-orange-400 w-full sm:w-auto"
                 >
                   {unarchiveMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -362,7 +362,7 @@ export default function Archive() {
                         .join(" ")
                         .trim();
                       return (
-                        <TableRow key={contract.contract_id}>
+                        <TableRow key={contract.contract_id} tone="violet">
                           <TableCell className="font-medium">
                             {contract.contract_number}
                           </TableCell>

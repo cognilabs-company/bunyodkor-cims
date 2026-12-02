@@ -56,6 +56,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useLanguageStore } from "@/store/languageStore";
 import { useGroupsStore } from "@/store/groupsStore";
 import { usePermissions } from "@/hooks/usePermissions";
+import { statusTone, type Tone } from "@/lib/tone";
 
 type GroupOption = {
   id: number;
@@ -540,7 +541,7 @@ export default function Students() {
             label: t("totalStudents"),
             value: stats.total,
             icon: UsersIcon,
-            color: "blue",
+            color: "accent",
           },
           {
             label: t("active"),
@@ -552,18 +553,20 @@ export default function Students() {
             label: t("archived"),
             value: stats.archived,
             icon: UsersIcon,
-            color: "purple",
+            color: "violet",
           },
           {
             label: t("deleted"),
             value: stats.deleted,
             icon: UsersIcon,
-            color: "rose",
+            color: "red",
           },
         ].map((stat) => (
           <Card
             key={stat.label}
-            className="border-border/50 shadow-sm hover:shadow-md transition-shadow"
+            tone={stat.color as Tone}
+            lift
+            className="stat-card border-border/50 shadow-sm"
           >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
@@ -573,12 +576,8 @@ export default function Students() {
                     {stat.value}
                   </p>
                 </div>
-                <div
-                  className={`p-2 rounded-lg bg-${stat.color}-100 dark:bg-${stat.color}-900/30`}
-                >
-                  <stat.icon
-                    className={`w-5 h-5 text-${stat.color}-600 dark:text-${stat.color}-400`}
-                  />
+                <div className="stat-icon p-2.5 rounded-xl">
+                  <stat.icon className="w-5 h-5" />
                 </div>
               </div>
             </CardContent>
@@ -712,6 +711,7 @@ export default function Students() {
                 data.data.map((student) => (
                   <TableRow
                     key={student.id}
+                    tone={statusTone(student.status)}
                     className="cursor-pointer hover:bg-muted/50"
                     onClick={() => navigate(`/students/${student.id}`)}
                   >

@@ -40,6 +40,7 @@ import { UserDetailsCard } from "./UserDetailsCard";
 import { useLanguageStore } from "@/store/languageStore";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePermissions } from "@/hooks/usePermissions";
+import { statusTone } from "@/lib/tone";
 
 const Users = () => {
   const { t } = useLanguageStore();
@@ -363,7 +364,7 @@ const Users = () => {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 sm:grid-cols-3 gap-4"
       >
-        <Card>
+        <Card tone="accent" lift className="stat-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -374,13 +375,13 @@ const Users = () => {
                   {stats.total}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                <UsersIcon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="stat-icon p-3 rounded-xl">
+                <UsersIcon className="w-6 h-6" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="green" lift className="stat-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -391,13 +392,13 @@ const Users = () => {
                   {stats.active}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
-                <UserCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+              <div className="stat-icon p-3 rounded-xl">
+                <UserCircle className="w-6 h-6" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="amber" lift className="stat-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -408,8 +409,8 @@ const Users = () => {
                   {stats.admins}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                <Shield className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+              <div className="stat-icon p-3 rounded-xl">
+                <Shield className="w-6 h-6" />
               </div>
             </div>
           </CardContent>
@@ -532,6 +533,7 @@ const Users = () => {
                 data.data.map((user: UserRead) => (
                   <TableRow
                     key={user.id}
+                    tone={user.is_super_admin ? "gold" : statusTone(user.status)}
                     onClick={() => handleViewDetails(user)}
                     className="cursor-pointer"
                   >

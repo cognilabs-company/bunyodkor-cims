@@ -24,6 +24,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { useGroupsStore } from "@/store/groupsStore";
 import { formatGroupSelectLabel } from "@/lib/name-utils";
 
+import { UserRound as UserRoundIcon } from "lucide-react";
 interface StudentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -158,9 +159,9 @@ export function StudentDialog({
       onOpenChange={onOpenChange}
       closeOnOverlayClick={!!student}
     >
-      <DialogContent className="max-w-md" onClose={() => onOpenChange(false)}>
+      <DialogContent tone="accent" className="max-w-md" onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle icon={UserRoundIcon}>
             {student ? t("editStudent") : t("addNewStudent")}
           </DialogTitle>
         </DialogHeader>

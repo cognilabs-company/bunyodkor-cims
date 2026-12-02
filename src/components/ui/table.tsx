@@ -9,6 +9,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Button } from './button'
+import type { Tone } from '@/lib/tone'
 
 // Table Root
 interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
@@ -83,10 +84,14 @@ TableFooter.displayName = 'TableFooter'
 // Table Row
 const TableRow = React.forwardRef<
   HTMLTableRowElement,
-  React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
+  React.HTMLAttributes<HTMLTableRowElement> & {
+    /** Coloured status line on the row's left edge. */
+    tone?: Tone | null
+  }
+>(({ className, tone, ...props }, ref) => (
   <tr
     ref={ref}
+    data-tone={tone || undefined}
     className={cn(
       'border-b border-border transition-colors hover:bg-muted/50 dark:hover:bg-muted/20 data-[state=selected]:bg-muted',
       className

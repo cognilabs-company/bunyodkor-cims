@@ -1,0 +1,260 @@
+/* ==========================================================================
+   Design layer: side lines, dialogs, sidebar ball ribbon.
+   Brand: Bunyodkor crest — gold rim, royal blue, pitch green.
+   ========================================================================== */
+:root {
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --t-accent: #2563eb;
+  --t-gold: #d4a017;
+  --t-green: #16a34a;
+  --t-amber: #d97706;
+  --t-red: #dc2626;
+  --t-blue: #0284c7;
+  --t-violet: #7c3aed;
+  --t-cyan: #0891b2;
+  --t-pink: #db2777;
+  --t-neutral: #94a3b8;
+}
+.dark {
+  --t-accent: #60a5fa;
+  --t-gold: #fbbf24;
+  --t-green: #4ade80;
+  --t-amber: #fbbf24;
+  --t-red: #f87171;
+  --t-blue: #38bdf8;
+  --t-violet: #a78bfa;
+  --t-cyan: #22d3ee;
+  --t-pink: #f472b6;
+  --t-neutral: #64748b;
+}
+[data-tone] { --sl: var(--t-accent); }
+[data-tone="gold"] { --sl: var(--t-gold); }
+[data-tone="green"] { --sl: var(--t-green); }
+[data-tone="amber"] { --sl: var(--t-amber); }
+[data-tone="red"] { --sl: var(--t-red); }
+[data-tone="blue"] { --sl: var(--t-blue); }
+[data-tone="violet"] { --sl: var(--t-violet); }
+[data-tone="cyan"] { --sl: var(--t-cyan); }
+[data-tone="pink"] { --sl: var(--t-pink); }
+[data-tone="neutral"] { --sl: var(--t-neutral); }
+
+/* ---- Side line on cards / blocks ---- */
+.side-line { position: relative; isolation: isolate; }
+.side-line::before {
+  content: ""; position: absolute; z-index: 2; pointer-events: none;
+  left: 0; top: 12px; bottom: 12px; width: 3px;
+  border-radius: 0 4px 4px 0; background: var(--sl, var(--t-accent)); opacity: .9;
+  transition: width .18s var(--ease), top .18s var(--ease), bottom .18s var(--ease), opacity .18s, box-shadow .18s;
+}
+.side-line::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sl, var(--t-accent)) 9%, transparent) 0%, color-mix(in srgb, var(--sl, var(--t-accent)) 3%, transparent) 38%, transparent 70%);
+}
+.dark .side-line::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sl, var(--t-accent)) 14%, transparent) 0%, color-mix(in srgb, var(--sl, var(--t-accent)) 4%, transparent) 40%, transparent 72%);
+}
+.side-line-lift { transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s; }
+@media (hover: hover) {
+  .side-line:hover::before { width: 4px; top: 6px; bottom: 6px; opacity: 1; box-shadow: 0 0 12px color-mix(in srgb, var(--sl, var(--t-accent)) 55%, transparent); }
+  .side-line-lift:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--sl, var(--t-accent)) 65%, rgba(16,24,40,.5)); border-color: color-mix(in srgb, var(--sl, var(--t-accent)) 35%, hsl(var(--border))); }
+}
+
+/* ---- Side line on table rows (<TableRow tone>) ---- */
+tr[data-tone] > td:first-child { position: relative; background-image: linear-gradient(90deg, color-mix(in srgb, var(--sl) 10%, transparent), transparent 85%); }
+tr[data-tone] > td:first-child::before {
+  content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 0 4px 4px 0; background: var(--sl); opacity: .85;
+  transition: width .16s var(--ease), top .16s var(--ease), bottom .16s var(--ease), opacity .16s, box-shadow .16s;
+}
+tr[data-tone]:hover > td:first-child::before { width: 4px; top: 4px; bottom: 4px; opacity: 1; box-shadow: 0 0 12px color-mix(in srgb, var(--sl) 50%, transparent); }
+tr[data-tone]:hover > td { background-color: color-mix(in srgb, var(--sl) 5%, transparent); }
+.dark tr[data-tone]:hover > td { background-color: color-mix(in srgb, var(--sl) 8%, transparent); }
+
+/* ---- Dialogs ---- */
+.dlg-panel {
+  border-radius: 18px;
+  box-shadow: 0 30px 80px -30px rgba(2, 6, 23, .55), 0 0 0 1px hsl(var(--border));
+  border: none !important;
+}
+.dlg-panel::before {
+  /* coloured header strip */
+  content: ""; position: sticky; top: 0; z-index: 30; display: block;
+  height: 4px; margin-bottom: -4px;
+  background: linear-gradient(90deg, var(--sl), color-mix(in srgb, var(--sl) 55%, var(--t-gold)) 60%, color-mix(in srgb, var(--sl) 20%, transparent));
+}
+.dlg-panel > .dlg-header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, hsl(var(--card)) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid hsl(var(--border) / .7);
+  padding-top: 22px; padding-bottom: 16px;
+  background-image: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--sl) 12%, transparent), transparent 60%);
+}
+.dlg-panel > .dlg-header .dlg-title { display: flex; align-items: center; gap: 12px; font-size: 1.15rem; padding-right: 36px; line-height: 1.25; }
+.dlg-panel > .dlg-header .dlg-title > svg:first-child {
+  flex: none; width: 38px; height: 38px; padding: 9px; border-radius: 12px;
+  color: var(--sl);
+  background: color-mix(in srgb, var(--sl) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl) 25%, transparent);
+}
+.dlg-panel .dlg-footer {
+  position: sticky; bottom: 0; z-index: 20;
+  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid hsl(var(--border) / .7);
+  gap: 8px;
+}
+.dlg-close {
+  position: absolute; right: 14px; top: 16px; z-index: 40;
+  width: 34px; height: 34px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: hsl(var(--muted-foreground));
+  transition: background .15s, color .15s, transform .2s var(--ease);
+}
+.dlg-close:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); transform: rotate(90deg); }
+@media (max-width: 640px) {
+  .dlg-wrap { align-items: flex-end !important; padding: 0 !important; }
+  .dlg-wrap > div { width: 100%; }
+  .dlg-panel { max-width: 100% !important; width: 100% !important; max-height: 92vh !important; border-radius: 22px 22px 0 0; }
+  .dlg-panel > .dlg-header::after {
+    content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px;
+    border-radius: 4px; background: hsl(var(--muted-foreground) / .35);
+  }
+}
+
+/* ---- Stat cards ---- */
+.stat-card[data-tone=""]:nth-child(5n+1) { --sl: var(--t-accent); }
+.stat-card[data-tone=""]:nth-child(5n+2) { --sl: var(--t-green); }
+.stat-card[data-tone=""]:nth-child(5n+3) { --sl: var(--t-amber); }
+.stat-card[data-tone=""]:nth-child(5n+4) { --sl: var(--t-violet); }
+.stat-card[data-tone=""]:nth-child(5n+5) { --sl: var(--t-cyan); }
+.stat-card .stat-icon {
+  color: var(--sl); background: color-mix(in srgb, var(--sl) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl) 22%, transparent);
+  transition: transform .3s var(--ease);
+}
+@media (hover: hover) { .stat-card:hover .stat-icon { transform: rotate(-8deg) scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .side-line::before, .side-line-lift, tr[data-tone] > td:first-child::before, .dlg-close { transition: none; }
+}
+
+/* ---- Sidebar: flowing ribbon + rolling football (NavBallRibbon) ---- */
+.nbr-nav { position: relative; }
+.nbr-nav > a, .nbr-nav > div:not(.nbr-ribbon):not(.nbr-ball) { position: relative; z-index: 1; }
+.nbr-ribbon {
+  position: absolute; z-index: 0; left: 16px; right: 16px; top: 0; height: 44px; margin: 0 !important;
+  border-radius: 12px; pointer-events: none; opacity: 0;
+  background:
+    linear-gradient(90deg, rgba(251, 191, 36, .95) 0 3px, transparent 3px),
+    linear-gradient(100deg, #1d4ed8 0%, #2563eb 45%, #3b82f6 100%);
+  box-shadow: 0 10px 26px -10px rgba(37, 99, 235, .7), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: opacity .2s;
+  overflow: hidden;
+}
+/* pitch stripes sweep across the ribbon while it moves */
+.nbr-ribbon::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .25s;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.10) 0 10px, transparent 10px 20px);
+}
+.nbr-ribbon[data-moving="1"]::after { opacity: 1; }
+.nbr-ball {
+  position: absolute; z-index: 2; top: 0; left: 0; width: 22px; height: 22px; margin: 0 !important;
+  pointer-events: none; opacity: 0; transition: opacity .2s;
+}
+.nbr-spin { position: absolute; inset: 0; transform-origin: 50% 50%; filter: drop-shadow(0 2px 3px rgba(2, 6, 23, .45)); }
+.nbr-glyph { width: 100%; height: 100%; display: block; }
+.nbr-shadow {
+  position: absolute; left: 50%; bottom: -3px; width: 16px; height: 4px; margin-left: -8px;
+  border-radius: 50%; background: rgba(2, 6, 23, .35); filter: blur(1.5px);
+  transform-origin: 50% 50%;
+}
+.nbr-trail {
+  position: absolute; left: 50%; top: 10px; width: 6px; height: 8px; opacity: 0; border-radius: 6px;
+  transform-origin: 50% 100%;
+  background: linear-gradient(0deg, rgba(255,255,255,.75), rgba(134, 239, 172, .35) 45%, transparent);
+  filter: blur(.6px);
+}
+/* Landing squash goes on the ball box (its `scale`, origin at the bottom),
+   never on .nbr-spin: that one rotates and must keep its centre origin,
+   otherwise the spin swings the ball off the link. */
+.nbr-ball.nbr-land { animation: nbr-bounce .32s ease-out; transform-origin: 50% 100%; }
+@keyframes nbr-bounce {
+  0% { scale: 1.16 .82; }
+  30% { scale: .94 1.07; }
+  60% { scale: 1.04 .97; }
+  100% { scale: 1 1; }
+}
+/* idle: the ball breathes a little, like it's waiting to be kicked */
+.nbr-ball .nbr-glyph { animation: nbr-idle 3.2s ease-in-out infinite; }
+@keyframes nbr-idle { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(14deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .nbr-ball .nbr-glyph, .nbr-ball.nbr-land { animation: none !important; }
+}
+
+/* sidebar: faint pitch markings in the background */
+.sb-pitch { isolation: isolate; } /* position comes from the aside: fixed on mobile, lg:relative on desktop */
+.sb-pitch::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .06;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 62px, #fff 62px 63.5px, transparent 64px),
+    linear-gradient(#fff, #fff) 50% 100% / 100% 1.5px no-repeat,
+    repeating-linear-gradient(180deg, rgba(255,255,255,.5) 0 56px, transparent 56px 112px);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+}
+.sb-brand-title { background: linear-gradient(90deg, #fff 0%, #fde68a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ==========================================================================
+   Charts: categorical palette (fixed order, validated for colour-blind
+   separation in both themes) + chart surface tokens.
+   ========================================================================== */
+:root {
+  --chart-1: #2a78d6; /* blue */
+  --chart-2: #eb6834; /* orange */
+  --chart-3: #1baf7a; /* aqua */
+  --chart-4: #eda100; /* yellow */
+  --chart-5: #e87ba4; /* magenta */
+  --chart-6: #008300; /* green */
+  --chart-7: #6250d6; /* violet */
+  --chart-8: #e34948; /* red */
+  --chart-grid: hsl(var(--border));
+  --chart-surface: hsl(var(--card));
+}
+.dark {
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #0ca30c;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+}
+
+.chart-tip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 30;
+  min-width: 9rem;
+  border-radius: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--popover) / 0.96);
+  color: hsl(var(--popover-foreground));
+  padding: 0.55rem 0.75rem;
+  box-shadow: 0 12px 28px -10px rgb(15 23 42 / 0.35);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.chart-tip-title { font-weight: 600; margin-bottom: 0.2rem; }
+.chart-tip-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: hsl(var(--muted-foreground)); }
+.chart-tip-row b { color: hsl(var(--foreground)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-swatch { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 9999px; flex-shrink: 0; }
+
+.donut-seg { transition: stroke-width .25s var(--ease), opacity .25s var(--ease); }
+.donut-legend-row { transition: background-color .2s var(--ease), opacity .2s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .donut-seg, .donut-legend-row { transition: none; }
+}

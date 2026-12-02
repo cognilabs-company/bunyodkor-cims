@@ -74,6 +74,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { statusTone } from "@/lib/tone";
 
 type ContractsView = "contracts" | "terminated-students";
 
@@ -833,7 +834,7 @@ export default function Contracts() {
                     currentData?.data && currentData.data.length > 0 ? (
                       (currentData.data as ContractWithStudentNameRead[]).map(
                         (contract) => (
-                          <TableRow key={contract.id}>
+                          <TableRow key={contract.id} tone={statusTone(contract.status)}>
                             <TableCell>
                               <div className="flex items-center gap-2">
                                 <FileText className="w-4 h-4 text-muted-foreground" />
@@ -936,6 +937,7 @@ export default function Contracts() {
                         return (
                           <Fragment key={item.contract_id}>
                             <TableRow
+                              tone="red"
                               className="cursor-pointer hover:bg-muted/40"
                               onClick={() =>
                                 setExpandedTerminatedContractId((prev) =>

@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, X, Check, User } from "lucide-react";
+import { Calendar, X, Check, User, Wallet as WalletIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLanguageStore } from "@/store/languageStore";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -50,6 +50,8 @@ interface CreateTransactionPayload {
   payment_months: number[];
   comment?: string;
   proof_file?: File | null;
+  /** Report classification: a bildirgi is a parent's notice, everything else a spravka. */
+  waiver_kind?: "spravka" | "bildirgi";
   mode: "manual" | "spravka";
 }
 
@@ -273,6 +275,7 @@ export function TransactionDialog({
         formData.append("payment_months", payload.payment_months.join(","));
         formData.append("settlement_type", "waiver_spravka");
         formData.append("waiver_spravka", "true");
+        formData.append("waiver_kind", payload.waiver_kind || "spravka");
         if (payload.comment) {
           formData.append("comment", payload.comment);
         }
@@ -410,6 +413,7 @@ export function TransactionDialog({
       payment_months: paymentMonthsArray,
       comment: isSpravkaMode ? spravkaComment : data.comment,
       proof_file: isSpravkaMode ? proofFile : null,
+      waiver_kind: data.file_type === "bildirgi" ? "bildirgi" : "spravka",
       mode,
     });
   };
@@ -421,12 +425,12 @@ export function TransactionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
+      <DialogContent tone="green"
         className="w-[500px] max-w-[95vw]"
         onClose={() => onOpenChange(false)}
       >
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle icon={WalletIcon}>
             {isSpravkaMode ? t("addSpravka") : t("addTransaction")}
           </DialogTitle>
         </DialogHeader>

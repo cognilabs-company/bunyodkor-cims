@@ -56,6 +56,7 @@ import type {
   GroupRead,
   StudentRead,
   ContractRead,
+  ContractWithStudentNameRead,
   GroupsStatisticsResponse,
   YearLimitUsage,
 } from "@/types/api";
@@ -63,16 +64,35 @@ import { GroupDialog } from "./GroupDialog";
 import { YearLimitDialog } from "@/pages/year-limits/YearLimitDialog";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { apiClient } from "@/lib/api-client";
-import { downloadFile } from "@/lib/export-utils";
+import { downloadFile, exportToExcel } from "@/lib/export-utils";
 import { compareContracts } from "@/lib/contract-order";
 import { formatFullName, formatNameParts } from "@/lib/name-utils";
+
+// Monthly fees the two cards above the groups list report on.
+const FEE_600 = 600000;
+const FEE_400 = 400000;
+const formatFee = (value: number) =>
+  new Intl.NumberFormat("uz-UZ").format(value);
 import { usePermissions } from "@/hooks/usePermissions";
 import { yearLimitKeys } from "@/hooks/useYearLimit";
 
+import type { Tone } from "@/lib/tone";
 // Group card: name, identifier, coach and headcount. Schedule and capacity are
 // not shown — enrolment is capped per birth year, and that figure lives on the
 // year heading. Clicking the card opens the group's contracts; every other
 // action sits behind the "⋮" menu next to the name.
+/** Side-line colour for a group card: how full the group is. */
+function groupTone(group: GroupRead): Tone {
+  const used = group.active_students_count ?? group.current_student_count ?? 0;
+  if (!used) return "neutral";
+  if (!group.capacity) return "green";
+  const ratio = used / group.capacity;
+  if (ratio >= 1) return "red";
+  if (ratio >= 0.85) return "amber";
+  if (ratio < 0.5) return "blue";
+  return "green";
+}
+
 function GroupCard({
   group,
   coachName,
@@ -93,7 +113,9 @@ function GroupCard({
       transition={{ duration: 0.2 }}
     >
       <Card
-        className="hover:shadow-lg transition-all duration-200 cursor-pointer group h-full border-border/50 hover:border-border"
+        tone={groupTone(group)}
+        lift
+        className="cursor-pointer group h-full border-border/50"
         onClick={onViewContracts}
       >
         <CardHeader className={group.description ? "pb-3" : undefined}>
@@ -167,8 +189,8 @@ export default function Groups() {
   const [isStudentsDialogOpen, setIsStudentsDialogOpen] = useState(false);
   const [selectedGroupForStudents, setSelectedGroupForStudents] =
     useState<GroupRead | null>(null);
-  const [showHalfFilledOnly, setShowHalfFilledOnly] = useState(false);
-  const [showHalfPayers, setShowHalfPayers] = useState(false);
+  // Which fee list replaces the groups grid: 600 000 or 400 000 payers.
+  const [feeListFilter, setFeeListFilter] = useState<number | null>(null);
   const [isContractsDialogOpen, setIsContractsDialogOpen] = useState(false);
   const [selectedGroupForContracts, setSelectedGroupForContracts] =
     useState<GroupRead | null>(null);
@@ -186,12 +208,6 @@ export default function Groups() {
   const { data: groupsStats, isLoading: isLoadingGroupsStats } = useQuery({
     queryKey: ["groups-statistics"],
     queryFn: () => groupService.getGroupsStatistics(),
-  });
-
-  const { data: halfFilledData, isLoading: isLoadingHalfFilled } = useQuery({
-    queryKey: ["groups-half-filled"],
-    queryFn: () => groupService.getHalfFilledGroups({ threshold: 50 }),
-    staleTime: 5 * 60 * 1000,
   });
 
   const { data: feeContracts, isLoading: isLoadingFees } = useQuery({
@@ -212,46 +228,51 @@ export default function Groups() {
     return map;
   }, [groupedData]);
 
+  // Active contracts split by their monthly fee: the two cards list the
+  // 600 000 and 400 000 payers. Fees are compared as whole sums.
   const feeBreakdown = React.useMemo(() => {
-    const rows = (feeContracts || []).filter(
-      (contract) => Number(contract.monthly_fee) > 0,
-    );
-
-    const counts = new Map<number, number>();
-    for (const contract of rows) {
-      const fee = Number(contract.monthly_fee);
-      counts.set(fee, (counts.get(fee) || 0) + 1);
+    const byFee = new Map<number, ContractWithStudentNameRead[]>();
+    for (const contract of feeContracts || []) {
+      const fee = Math.round(Number(contract.monthly_fee));
+      if (!(fee > 0)) continue;
+      const list = byFee.get(fee) || [];
+      list.push(contract);
+      byFee.set(fee, list);
     }
-
-    let standardFee = 0;
-    let best = -1;
-    for (const [fee, count] of counts) {
-      if (count > best || (count === best && fee > standardFee)) {
-        best = count;
-        standardFee = fee;
-      }
-    }
-
-    const halfPayers = rows
-      .filter((contract) => Number(contract.monthly_fee) < standardFee)
-      .sort(
-        (a, b) =>
-          Number(a.monthly_fee) - Number(b.monthly_fee) ||
-          formatFullName(a.student_full_name).localeCompare(
-            formatFullName(b.student_full_name),
-          ),
+    const sorted = (fee: number) =>
+      [...(byFee.get(fee) || [])].sort((a, b) =>
+        formatFullName(a.student_full_name).localeCompare(
+          formatFullName(b.student_full_name),
+        ),
       );
-
-    return { standardFee, halfPayers };
+    return {
+      [FEE_600]: sorted(FEE_600),
+      [FEE_400]: sorted(FEE_400),
+    } as Record<number, ContractWithStudentNameRead[]>;
   }, [feeContracts]);
 
-  const halfFilledGroupIds = React.useMemo(
-    () =>
-      new Set(
-        (halfFilledData?.data?.cards || []).map((group) => group.group_id),
-      ),
-    [halfFilledData],
-  );
+  const feeListRows = feeListFilter ? feeBreakdown[feeListFilter] || [] : [];
+
+  const handleFeeListExport = () => {
+    if (!feeListFilter || feeListRows.length === 0) {
+      toast.error(t("noDataToExport"));
+      return;
+    }
+    exportToExcel(
+      feeListRows.map((contract) => {
+        const group: any = groupById.get(contract.group_id);
+        return {
+          [t("fullName")]: formatFullName(contract.student_full_name) || "-",
+          [t("contractNumber")]: contract.contract_number,
+          [t("group")]: group?.name || "-",
+          [t("birthYear")]: contract.birth_year || group?.birth_year || "-",
+          [t("monthlyFee")]: Number(contract.monthly_fee),
+        };
+      }),
+      `${feeListFilter}-payers`,
+      { sheetName: t("feePayersTitle").replace("{{fee}}", formatFee(feeListFilter)) },
+    );
+  };
 
   // Enrolment is capped per birth year, so each year heading carries its own
   // limit. One request covers every limited year; years missing from the map
@@ -279,14 +300,13 @@ export default function Groups() {
     );
 
     const matches = (group: GroupRead) => {
-      if (showHalfFilledOnly && !halfFilledGroupIds.has(group.id)) return false;
       if (!debouncedSearch) return true;
       return group.name
         .toLowerCase()
         .includes(debouncedSearch.toLowerCase());
     };
 
-    if (!debouncedSearch && !showHalfFilledOnly) return byYear;
+    if (!debouncedSearch) return byYear;
 
     return byYear
       .map((yearData) => {
@@ -636,7 +656,7 @@ export default function Groups() {
         className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
       >
         {/* Total Groups Card */}
-        <Card className="bg-card border-border shadow-sm">
+        <Card tone="accent" lift className="bg-card border-border shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -657,7 +677,7 @@ export default function Groups() {
         </Card>
 
         {/* Total Capacity Card */}
-        <Card className="bg-card border-border shadow-sm">
+        <Card tone="green" lift className="bg-card border-border shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -678,7 +698,7 @@ export default function Groups() {
         </Card>
 
         {/* Total Used Spots Card */}
-        <Card className="bg-card border-border shadow-sm">
+        <Card tone="amber" lift className="bg-card border-border shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -699,7 +719,7 @@ export default function Groups() {
         </Card>
 
         {/* Total Available Spots Card */}
-        <Card className="bg-card border-border shadow-sm">
+        <Card tone="violet" lift className="bg-card border-border shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -720,7 +740,7 @@ export default function Groups() {
         </Card>
 
         {/* Filled Groups Count Card */}
-        <Card className="bg-card border-border shadow-sm">
+        <Card tone="cyan" lift className="bg-card border-border shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -747,96 +767,52 @@ export default function Groups() {
         transition={{ delay: 0.15 }}
         className="grid gap-4 sm:grid-cols-2"
       >
-      <Card
-        role="button"
-        tabIndex={0}
-        aria-pressed={showHalfFilledOnly}
-        onClick={() => {
-          setShowHalfPayers(false);
-          setShowHalfFilledOnly((shown) => !shown);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setShowHalfPayers(false);
-            setShowHalfFilledOnly((shown) => !shown);
-          }
-        }}
-        className={`cursor-pointer bg-card shadow-sm transition-colors hover:border-primary/60 ${
-          showHalfFilledOnly ? "border-primary ring-2 ring-primary/30" : "border-border"
-        }`}
-      >
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("halfFilledGroups")}
-            </CardTitle>
-            <TrendingUp className="h-5 w-5 text-amber-500" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-3xl font-bold text-foreground">
-            {isLoadingHalfFilled ? (
-              <Loader2 className="animate-spin w-8 h-8" />
-            ) : (
-              (halfFilledData?.data?.total ?? 0)
-            )}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {showHalfFilledOnly ? t("showAllGroups") : t("halfFilledGroupsShort")}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card
-        role="button"
-        tabIndex={0}
-        aria-pressed={showHalfPayers}
-        onClick={() => {
-          setShowHalfFilledOnly(false);
-          setShowHalfPayers((shown) => !shown);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setShowHalfFilledOnly(false);
-            setShowHalfPayers((shown) => !shown);
-          }
-        }}
-        className={`cursor-pointer bg-card shadow-sm transition-colors hover:border-primary/60 ${
-          showHalfPayers ? "border-primary ring-2 ring-primary/30" : "border-border"
-        }`}
-      >
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("halfPayingStudents")}
-            </CardTitle>
-            <CreditCard className="h-5 w-5 text-rose-500" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-3xl font-bold text-foreground">
-            {isLoadingFees ? (
-              <Loader2 className="animate-spin w-8 h-8" />
-            ) : (
-              feeBreakdown.halfPayers.length
-            )}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {showHalfPayers
-              ? t("showAllGroups")
-              : t("halfPayingStudentsHint").replace(
-                  "{{fee}}",
-                  feeBreakdown.standardFee
-                    ? new Intl.NumberFormat("uz-UZ").format(
-                        feeBreakdown.standardFee,
-                      )
-                    : "-",
+      {[
+        { fee: FEE_600, iconClass: "text-amber-500" },
+        { fee: FEE_400, iconClass: "text-rose-500" },
+      ].map(({ fee, iconClass }) => {
+        const active = feeListFilter === fee;
+        const toggle = () => setFeeListFilter(active ? null : fee);
+        return (
+          <Card
+            key={fee}
+            role="button"
+            tabIndex={0}
+            aria-pressed={active}
+            onClick={toggle}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggle();
+              }
+            }}
+            className={`cursor-pointer bg-card shadow-sm transition-colors hover:border-primary/60 ${
+              active ? "border-primary ring-2 ring-primary/30" : "border-border"
+            }`}
+          >
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t("feePayersTitle").replace("{{fee}}", formatFee(fee))}
+                </CardTitle>
+                <CreditCard className={`h-5 w-5 ${iconClass}`} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-foreground">
+                {isLoadingFees ? (
+                  <Loader2 className="animate-spin w-8 h-8" />
+                ) : (
+                  (feeBreakdown[fee]?.length ?? 0)
                 )}
-          </p>
-        </CardContent>
-      </Card>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {active ? t("showAllGroups") : t("feePayersHint")}
+              </p>
+            </CardContent>
+          </Card>
+        );
+      })}
       </motion.div>
 
       <motion.div
@@ -867,25 +843,27 @@ export default function Groups() {
         </Card>
       </motion.div>
 
-      {showHalfPayers ? (
+      {feeListFilter ? (
         <Card className="border-border/50 shadow-md">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-foreground flex flex-wrap items-center gap-x-3 gap-y-2">
               <CreditCard className="w-6 h-6 shrink-0" />
-              <span>{t("halfPayingStudents")}</span>
+              <span>
+                {t("feePayersTitle").replace("{{fee}}", formatFee(feeListFilter))}
+              </span>
               <Badge variant="secondary" className="font-semibold">
-                {feeBreakdown.halfPayers.length}
+                {feeListRows.length}
               </Badge>
-              {feeBreakdown.standardFee > 0 && (
-                <span className="text-sm font-normal text-muted-foreground">
-                  {t("halfPayingStudentsHint").replace(
-                    "{{fee}}",
-                    new Intl.NumberFormat("uz-UZ").format(
-                      feeBreakdown.standardFee,
-                    ),
-                  )}
-                </span>
-              )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-auto gap-2"
+                disabled={isLoadingFees || feeListRows.length === 0}
+                onClick={handleFeeListExport}
+              >
+                <Download className="w-4 h-4" />
+                Excel
+              </Button>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -893,21 +871,14 @@ export default function Groups() {
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
               </div>
-            ) : feeBreakdown.halfPayers.length === 0 ? (
+            ) : feeListRows.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                {t("halfPayingStudentsEmpty")}
+                {t("feePayersEmpty")}
               </p>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {feeBreakdown.halfPayers.map((contract) => {
+                {feeListRows.map((contract) => {
                   const group: any = groupById.get(contract.group_id);
-                  const share = feeBreakdown.standardFee
-                    ? Math.round(
-                        (Number(contract.monthly_fee) /
-                          feeBreakdown.standardFee) *
-                          100,
-                      )
-                    : null;
 
                   return (
                     <Card
@@ -927,18 +898,14 @@ export default function Groups() {
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge
                             variant="secondary"
-                            className="bg-rose-50 font-semibold text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
+                            className={
+                              feeListFilter === FEE_600
+                                ? "bg-amber-50 font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
+                                : "bg-rose-50 font-semibold text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
+                            }
                           >
-                            {new Intl.NumberFormat("uz-UZ").format(
-                              Number(contract.monthly_fee),
-                            )}{" "}
-                            UZS
+                            {formatFee(Number(contract.monthly_fee))} UZS
                           </Badge>
-                          {share !== null && (
-                            <span className="text-xs text-muted-foreground">
-                              {share}%
-                            </span>
-                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

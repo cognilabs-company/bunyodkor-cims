@@ -457,9 +457,9 @@ export default function Dashboard() {
     const late = attendances.filter((a) => a.status === "late").length;
 
     return [
-      { label: t("present"), value: present || 0, color: "hsl(142, 71%, 45%)" },
-      { label: t("absent"), value: absent || 0, color: "hsl(0, 84%, 60%)" },
-      { label: t("late"), value: late || 0, color: "hsl(47, 96%, 53%)" },
+      { label: t("present"), value: present || 0, color: "var(--t-green)" },
+      { label: t("absent"), value: absent || 0, color: "var(--t-red)" },
+      { label: t("late"), value: late || 0, color: "var(--t-amber)" },
     ];
   })();
 
@@ -490,6 +490,7 @@ export default function Dashboard() {
       >
         <motion.div variants={itemVariants}>
           <StatsCard
+            tone="gold"
             title={t("todayRevenue")}
             value={formatCurrency(summary?.today_revenue || 0)}
             icon={<CreditCard className="w-6 h-6" />}
@@ -497,6 +498,7 @@ export default function Dashboard() {
         </motion.div>
         <motion.div variants={itemVariants}>
           <StatsCard
+            tone="accent"
             title={t("activeStudents")}
             value={summary?.active_students || 0}
             icon={<Users className="w-6 h-6" />}
@@ -504,6 +506,7 @@ export default function Dashboard() {
         </motion.div>
         <motion.div variants={itemVariants}>
           <StatsCard
+            tone="red"
             title={t("totalDebtors")}
             value={summary?.total_debtors || 0}
             icon={<AlertTriangle className="w-6 h-6" />}
@@ -511,6 +514,7 @@ export default function Dashboard() {
         </motion.div>
         <motion.div variants={itemVariants}>
           <StatsCard
+            tone="green"
             title={t("todaySessions")}
             value={summary?.today_sessions || 0}
             icon={<GraduationCap className="w-6 h-6" />}
@@ -559,6 +563,7 @@ export default function Dashboard() {
                 showArea
                 showDots
                 showValues={false}
+                valueFormatter={(value) => formatCurrency(value, false)}
               />
             </CardContent>
           </Card>
@@ -582,7 +587,7 @@ export default function Dashboard() {
                   (a: any, b: any) => a + b.value,
                   0,
                 )}
-                centerLabel="Total"
+                centerLabel={t("total")}
                 showLegend
               />
             </CardContent>
@@ -613,7 +618,7 @@ export default function Dashboard() {
                 centerValue={attendanceChartData
                   .reduce((sum, item) => sum + item.value, 0)
                   .toString()}
-                centerLabel="Total"
+                centerLabel={t("total")}
                 showLegend
               />
             </CardContent>

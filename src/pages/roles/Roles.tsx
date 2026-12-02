@@ -250,7 +250,7 @@ const Roles = () => {
               <TableBody>
                 {rolesList && rolesList.length > 0 ? (
                   rolesList.map((role: RoleWithPermissions) => (
-                    <TableRow key={role.id}>
+                    <TableRow key={role.id} tone="violet">
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <p className="font-medium text-foreground">

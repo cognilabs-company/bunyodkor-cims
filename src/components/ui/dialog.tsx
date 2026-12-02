@@ -2,6 +2,11 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import type { Tone } from "@/lib/tone";
+
+const isPhone = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(max-width: 640px)").matches;
 
 interface DialogProps {
   open?: boolean;
@@ -49,7 +54,7 @@ export function Dialog({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-[9995]"
+            className="fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] z-[9995]"
             onClick={() => {
               if (closeOnOverlayClick) {
                 onOpenChange?.(false);
@@ -59,7 +64,7 @@ export function Dialog({
 
           {/* Dialog */}
           <div
-            className="fixed inset-0 z-[9996] flex items-center justify-center p-4"
+            className="dlg-wrap fixed inset-0 z-[9996] flex items-center justify-center p-4"
             onClick={() => {
               if (closeOnOverlayClick) {
                 onOpenChange?.(false);
@@ -67,10 +72,18 @@ export function Dialog({
             }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ type: "spring", damping: 25 }}
+              initial={
+                isPhone()
+                  ? { opacity: 1, y: "100%" }
+                  : { opacity: 0, scale: 0.94, y: 14 }
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={
+                isPhone()
+                  ? { opacity: 1, y: "100%" }
+                  : { opacity: 0, scale: 0.96, y: 8 }
+              }
+              transition={{ type: "spring", damping: 28, stiffness: 320 }}
               className="relative"
               onClick={(e) => e.stopPropagation()}
             >
@@ -87,21 +100,24 @@ export function DialogContent({
   className,
   children,
   onClose,
+  tone = "accent",
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { onClose?: () => void }) {
+}: React.HTMLAttributes<HTMLDivElement> & {
+  onClose?: () => void;
+  /** Colour of the header strip and title icon (see lib/tone). */
+  tone?: Tone;
+}) {
   return (
     <div
+      data-tone={tone}
       className={cn(
-        "relative bg-card border border-border text-foreground rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-auto",
+        "dlg-panel relative bg-card border border-border text-foreground rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-auto",
         className,
       )}
       {...props}
     >
       {onClose && (
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100 transition-opacity text-foreground"
-        >
+        <button type="button" onClick={onClose} className="dlg-close">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </button>
@@ -117,7 +133,7 @@ export function DialogHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col space-y-1.5 p-6 pb-4", className)}
+      className={cn("dlg-header flex flex-col space-y-1.5 p-6 pb-4", className)}
       {...props}
     />
   );
@@ -125,16 +141,24 @@ export function DialogHeader({
 
 export function DialogTitle({
   className,
+  icon: Icon,
+  children,
   ...props
-}: React.HTMLAttributes<HTMLHeadingElement>) {
+}: React.HTMLAttributes<HTMLHeadingElement> & {
+  /** Icon shown in a tinted badge before the title. */
+  icon?: React.ComponentType<{ className?: string }>;
+}) {
   return (
     <h2
       className={cn(
-        "text-lg font-semibold leading-none tracking-tight text-foreground",
+        "dlg-title text-lg font-semibold leading-none tracking-tight text-foreground",
         className,
       )}
       {...props}
-    />
+    >
+      {Icon && <Icon />}
+      {Icon ? <span className="min-w-0">{children}</span> : children}
+    </h2>
   );
 }
 
@@ -157,7 +181,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 p-6 pt-4",
+        "dlg-footer flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 p-6 pt-4",
         className,
       )}
       {...props}

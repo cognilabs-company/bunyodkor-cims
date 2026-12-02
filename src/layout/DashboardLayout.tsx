@@ -35,7 +35,8 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { NavBallRibbon } from "./NavBallRibbon";
 
 const DashboardLayout = () => {
   const { token, user, permissions, logout, isReadOnly } = useAuthStore();
@@ -43,6 +44,7 @@ const DashboardLayout = () => {
   const { isOpen, toggle, close } = useSidebarStore();
   const { language, setLanguage, t } = useLanguageStore();
   const location = useLocation();
+  const navRef = useRef<HTMLElement>(null);
 
   // Hover holatini boshqarish uchun state
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -269,8 +271,8 @@ const DashboardLayout = () => {
       {/* Sidebar */}
       <motion.aside
         className={cn(
-          "fixed lg:static inset-y-0 left-0 z-[9985] w-72 flex flex-col",
-          "bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800",
+          "fixed lg:relative inset-y-0 left-0 z-[9985] w-72 flex flex-col",
+          "sb-pitch bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800",
           "dark:from-slate-950 dark:via-slate-950 dark:to-slate-900",
           "shadow-2xl lg:shadow-lg border-r border-border/40",
           "lg:translate-x-0",
@@ -293,7 +295,7 @@ const DashboardLayout = () => {
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-500 border-2 border-slate-900" />
             </div>
             <div className="flex flex-col justify-center">
-              <h1 className="text-lg font-bold text-white tracking-tight leading-tight">
+              <h1 className="sb-brand-title text-lg font-bold text-white tracking-tight leading-tight">
                 Bunyodkor
               </h1>
               <p className="text-xs text-slate-400 font-medium leading-tight">
@@ -312,7 +314,18 @@ const DashboardLayout = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-4 space-y-1">
+        <nav
+          ref={navRef}
+          className="nbr-nav flex-1 overflow-y-auto p-4 space-y-1"
+        >
+          <NavBallRibbon
+            navRef={navRef}
+            activeKey={
+              filteredMenuItems.some((i) => i.path === location.pathname)
+                ? location.pathname
+                : null
+            }
+          />
           {filteredMenuItems.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
@@ -320,12 +333,14 @@ const DashboardLayout = () => {
             return (
               <Link key={item.path} to={item.path}>
                 <motion.div
-                  whileHover={{ x: 4 }}
+                  data-nav-path={item.path}
+                  whileHover={isActive ? undefined : { x: 4 }}
                   whileTap={{ scale: 0.98 }}
+                  tabIndex={-1}
                   className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200",
+                    "flex items-center gap-3 px-4 py-3 rounded-xl outline-none transition-colors duration-200",
                     isActive
-                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-600/30"
+                      ? "text-white pr-12"
                       : "text-slate-300 hover:bg-slate-800/50 hover:text-white",
                   )}
                 >
@@ -335,13 +350,9 @@ const DashboardLayout = () => {
                       isActive && "drop-shadow-sm",
                     )}
                   />
-                  <span className="font-medium text-sm">{item.label}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeIndicator"
-                      className="ml-auto w-1.5 h-1.5 rounded-full bg-white shadow-sm"
-                    />
-                  )}
+                  <span className="font-medium text-sm truncate">
+                    {item.label}
+                  </span>
                 </motion.div>
               </Link>
             );
@@ -616,7 +627,7 @@ const DashboardLayout = () => {
                         {/* YANGILANGAN LOGOUT BUTTON */}
                         <button
                           onClick={handleLogout}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 rounded-md transition-colors"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/15 dark:hover:text-red-300 rounded-md transition-colors"
                         >
                           <LogOut className="w-4 h-4" />
                           {t("logout")}

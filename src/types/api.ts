@@ -532,6 +532,8 @@ export interface TransactionRead {
   comment: string | null;
   settlement_type?: SettlementType | string | null;
   settlement_document_url?: string | null;
+  /** Kind of a waiver document; null for normal payments. */
+  waiver_kind?: WaiverKind | null;
   payment_year: number | null;
   payment_months: number[];
   student_id: number | null;
@@ -965,4 +967,100 @@ export interface CoachesSummaryReport {
   total_coaches: number;
   total_groups: number;
   total_students: number;
+}
+
+// ---------------------------------------------------------------------------
+// Enrollment / payments / waiver report — GET /reports/enrollment-payments
+// ---------------------------------------------------------------------------
+
+export type WaiverKind = "spravka" | "bildirgi";
+export type EnrollmentReportMode = "monthly" | "cumulative";
+
+export interface EnrollmentReportParams {
+  year: number;
+  mode: EnrollmentReportMode;
+  month?: number;
+  group_id?: number;
+  birth_year?: number;
+  monthly_fee?: number;
+}
+
+export interface EnrollmentMetrics {
+  contracts_started: number;
+  contracts_terminated: number;
+  contract_months: number;
+  spravka_count: number;
+  bildirgi_count: number;
+  waived_contract_months: number;
+  fee_800000_count: number;
+  fee_400000_count: number;
+  fee_600000_count: number;
+  other_fee_count: number;
+  expected_amount: number;
+  received_amount: number;
+  difference: number;
+}
+
+export interface EnrollmentReportRow {
+  month: number;
+  month_label: string;
+  monthly: EnrollmentMetrics;
+  cumulative: EnrollmentMetrics;
+}
+
+export interface EnrollmentWaiverRow {
+  transaction_id: number;
+  contract_id: number;
+  contract_number: string;
+  student_id: number | null;
+  student_name: string | null;
+  phone: string | null;
+  group_id: number | null;
+  group_name: string | null;
+  waiver_kind: WaiverKind;
+  payment_year: number;
+  payment_months: number[];
+  monthly_fee: number;
+  waived_amount: number;
+  document_url: string | null;
+  comment: string | null;
+}
+
+export interface EnrollmentFeeRow {
+  contract_id: number;
+  contract_number: string;
+  student_id: number | null;
+  student_name: string | null;
+  phone: string | null;
+  group_id: number | null;
+  group_name: string | null;
+  birth_year: number | null;
+  status: string;
+  monthly_fee: number;
+  months: number[];
+  waived_months: number[];
+  billable_months: number[];
+  expected_amount: number;
+}
+
+export interface EnrollmentPaymentsReport {
+  year: number;
+  month: number | null;
+  mode: EnrollmentReportMode;
+  from_month: number;
+  to_month: number;
+  group_id: number | null;
+  birth_year: number | null;
+  monthly_fee: number | null;
+  receipt_basis: string;
+  rows: EnrollmentReportRow[];
+  totals: EnrollmentMetrics;
+  tables: {
+    spravka: EnrollmentWaiverRow[];
+    bildirgi: EnrollmentWaiverRow[];
+    fee_800000: EnrollmentFeeRow[];
+    fee_400000: EnrollmentFeeRow[];
+    fee_600000: EnrollmentFeeRow[];
+    other_fees: EnrollmentFeeRow[];
+  };
 }

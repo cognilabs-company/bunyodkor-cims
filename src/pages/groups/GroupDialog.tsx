@@ -22,6 +22,7 @@ import type {
 import { useLanguageStore } from "@/store/languageStore";
 import { formatStaffName } from "@/lib/name-utils";
 
+import { GraduationCap as GraduationCapIcon } from "lucide-react";
 interface GroupDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -229,9 +230,9 @@ export function GroupDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onClose={() => onOpenChange(false)} className="max-w-lg">
+      <DialogContent tone="green" onClose={() => onOpenChange(false)} className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{group ? t("editGroup") : t("addNewGroup")}</DialogTitle>
+          <DialogTitle icon={GraduationCapIcon}>{group ? t("editGroup") : t("addNewGroup")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 pt-0 space-y-4">

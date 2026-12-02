@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertTriangle, Info, Loader2 } from "lucide-react";
+import { AlertTriangle, Info, Loader2, CalendarRange as CalendarRangeIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { yearLimitService } from "@/services/api.service";
 import type { YearLimitUsage } from "@/types/api";
@@ -120,9 +120,9 @@ export function YearLimitDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onClose={() => onOpenChange(false)} className="max-w-md">
+      <DialogContent tone="cyan" onClose={() => onOpenChange(false)} className="max-w-md">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle icon={CalendarRangeIcon}>
             {isEdit ? t("editYearLimit") : t("newYearLimit")}
           </DialogTitle>
           <DialogDescription>{t("yearLimitsDescription")}</DialogDescription>

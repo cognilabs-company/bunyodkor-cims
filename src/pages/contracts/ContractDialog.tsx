@@ -25,7 +25,7 @@ import type {
 } from "@/types/api";
 import { useLanguageStore } from "@/store/languageStore";
 import { formatNameParts } from "@/lib/name-utils";
-import { User, Calendar, Users } from "lucide-react";
+import { User, Calendar, Users, FileSignature as FileSignatureIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 // Helper to open a PDF URL by fetching as a blob and opening an object URL.
@@ -422,9 +422,9 @@ export function ContractDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" onClose={() => onOpenChange(false)}>
+      <DialogContent tone="gold" className="max-w-md" onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle icon={FileSignatureIcon}>
             {contract ? t("editContract") : t("newContract")}
           </DialogTitle>
         </DialogHeader>

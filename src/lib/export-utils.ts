@@ -674,3 +674,71 @@ export const downloadFile = (blob: Blob, filename: string) => {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 }
+
+/**
+ * Download several tables as one Excel workbook, one sheet per table.
+ * Sheets with no rows still get their header row when `headers` is given.
+ */
+export const exportSheetsToExcel = (
+  sheets: Array<{ name: string; rows: Array<Record<string, unknown>>; headers?: string[] }>,
+  filename: string,
+) => {
+  const usable = sheets.filter((sheet) => sheet.rows.length > 0 || sheet.headers?.length)
+  if (usable.length === 0) {
+    throw new Error('No data to export')
+  }
+
+  const options: Required<ExportToExcelOptions> = {
+    sheetName: '',
+    includeIndex: false,
+    autoFilter: true,
+    freezeHeader: true,
+  }
+  const usedNames = new Set<string>()
+  const prepared = usable.map((sheet, index) => {
+    let name = sanitizeSheetName(sheet.name)
+    while (usedNames.has(name)) name = sanitizeSheetName(`${name.slice(0, 28)} ${index + 1}`)
+    usedNames.add(name)
+    const headers = sheet.headers?.length ? sheet.headers : Object.keys(sheet.rows[0])
+    return { name, xml: buildWorksheetXml(headers, sheet.rows, options) }
+  })
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${prepared.map((sheet, i) => `<sheet name="${escapeXml(sheet.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}
+  </sheets>
+</workbook>`
+  const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${prepared.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}
+  <Relationship Id="rId${prepared.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+  const contentTypesXml = buildContentTypesXml().replace(
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    prepared
+      .map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`)
+      .join(''),
+  )
+
+  const files = [
+    { name: '[Content_Types].xml', data: encodeXml(contentTypesXml) },
+    { name: '_rels/.rels', data: encodeXml(packageRelationshipsXml) },
+    { name: 'docProps/app.xml', data: encodeXml(appPropertiesXml) },
+    { name: 'docProps/core.xml', data: encodeXml(buildCorePropertiesXml()) },
+    { name: 'xl/workbook.xml', data: encodeXml(workbookXml) },
+    { name: 'xl/_rels/workbook.xml.rels', data: encodeXml(relsXml) },
+    { name: 'xl/styles.xml', data: encodeXml(stylesXml) },
+    ...prepared.map((sheet, i) => ({
+      name: `xl/worksheets/sheet${i + 1}.xml`,
+      data: encodeXml(sheet.xml),
+    })),
+  ]
+
+  downloadFile(
+    new Blob([createStoredZip(files)], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
+    `${filename}_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.xlsx`,
+  )
+}

@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea"; // Keep this import
 import { Select } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, CalendarClock as CalendarClockIcon } from "lucide-react";
 import { formatGroupSelectLabel } from "@/lib/name-utils";
 
 interface SessionDialogProps {
@@ -167,12 +167,12 @@ export function SessionDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-      <DialogContent
+      <DialogContent tone="green"
         key={dialogDataKey}
         className="sm:max-w-[425px] px-6 sm:px-6"
       >
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle icon={CalendarClockIcon}>
             {(initialData as any)?.id
               ? t("editSession")
               : t("createNewSession")}

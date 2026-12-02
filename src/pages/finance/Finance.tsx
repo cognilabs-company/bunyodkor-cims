@@ -54,6 +54,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { UnassignedTransactions } from "./UnassignedTransactions";
 import { formatCurrency as formatCurrencyUtil } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
+import { statusTone } from "@/lib/tone";
 
 export default function Finance() {
   const { t } = useLanguageStore();
@@ -481,31 +482,37 @@ export default function Finance() {
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
       >
         <StatsCard
+          tone="gold"
           title={`${t("totalPaid")} (01-01-2026 - 31-12-2026)`}
           value={formatCurrency(stats?.total_paid || 0)}
           icon={<TrendingUp className="w-6 h-6" />}
         />
         <StatsCard
+          tone="green"
           title={t("successful")}
           value={String(stats?.successful_transactions || 0)}
           icon={<CheckCircle className="w-6 h-6" />}
         />
         <StatsCard
+          tone="cyan"
           title="Payme tx"
           value={String(stats?.payme_transactions || 0)}
           icon={<CreditCard className="w-6 h-6" />}
         />
         <StatsCard
+          tone="accent"
           title="Click tx"
           value={String(stats?.click_transactions || 0)}
           icon={<CreditCard className="w-6 h-6" />}
         />
         <StatsCard
+          tone="violet"
           title={`${t("bank")} tx`}
           value={String(stats?.bank_transactions || 0)}
           icon={<CreditCard className="w-6 h-6" />}
         />
         <StatsCard
+          tone="amber"
           title={t("unassigned")}
           value={unassignedCount.toString()}
           icon={<AlertTriangle className="w-6 h-6" />}
@@ -612,7 +619,7 @@ export default function Finance() {
                 </TableRow>
               ) : displayedTransactions.length > 0 ? (
                 displayedTransactions.map((transaction, idx) => (
-                  <TableRow key={transaction.id}>
+                  <TableRow key={transaction.id} tone={statusTone(transaction.status)}>
                     <TableCell>
                       <p className="font-medium text-foreground text-sm">
                         {(page - 1) * pageSize + idx + 1}

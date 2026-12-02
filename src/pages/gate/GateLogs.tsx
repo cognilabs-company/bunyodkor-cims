@@ -211,7 +211,7 @@ export default function GateLogs() {
             <TableBody>
               {data?.data && data.data.length > 0 ? (
                 data.data.map((log: GateLogRead) => (
-                  <TableRow key={log.id}>
+                  <TableRow key={log.id} tone={log.allowed ? "green" : "red"}>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-muted-foreground" />

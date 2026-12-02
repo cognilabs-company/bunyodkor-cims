@@ -22,7 +22,7 @@ import type {
   PermissionRead,
 } from "@/types/api";
 import toast from "react-hot-toast";
-import { Check, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck, UserCog as UserCogIcon } from "lucide-react";
 
 interface UserDialogProps {
   open: boolean;
@@ -161,9 +161,9 @@ const UserDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onClose={() => onOpenChange(false)}>
+      <DialogContent tone="blue" onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>{user ? t("editUser") : t("addUser")}</DialogTitle>
+          <DialogTitle icon={UserCogIcon}>{user ? t("editUser") : t("addUser")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 pt-0 space-y-4">

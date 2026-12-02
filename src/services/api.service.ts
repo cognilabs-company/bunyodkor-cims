@@ -9,6 +9,10 @@
 
 import { apiClient } from "@/lib/api-client";
 import type {
+  // Enrollment report
+  EnrollmentReportParams,
+  EnrollmentPaymentsReport,
+  WaiverKind,
   // Auth
   LoginRequest,
   AuthResponse,
@@ -1530,6 +1534,21 @@ export const transactionService = {
   },
 
   /**
+   * Reclassify a waiver document (spravka ↔ bildirgi).
+   * PATCH /transactions/{transaction_id}/waiver-kind
+   */
+  updateWaiverKind: async (
+    transactionId: number,
+    waiverKind: WaiverKind,
+  ): Promise<ApiResponse<TransactionRead>> => {
+    const response = await apiClient.patch<ApiResponse<TransactionRead>>(
+      `/transactions/${transactionId}/waiver-kind`,
+      { waiver_kind: waiverKind },
+    );
+    return response.data;
+  },
+
+  /**
    * Assign transaction to student and contract
    * PATCH /transactions/{transaction_id}/assign
    */
@@ -2213,6 +2232,39 @@ export const reportService = {
       "/reports/coaches-summary",
     );
     return response.data;
+  },
+
+  /**
+   * Monthly / year-to-date enrollment, payment and waiver report.
+   * GET /reports/enrollment-payments
+   */
+  getEnrollmentPayments: async (
+    params: EnrollmentReportParams,
+  ): Promise<ApiResponse<EnrollmentPaymentsReport>> => {
+    const response = await apiClient.get<ApiResponse<EnrollmentPaymentsReport>>(
+      "/reports/enrollment-payments",
+      { params },
+    );
+    return response.data;
+  },
+
+  /**
+   * Same filters as getEnrollmentPayments, as one 8-sheet workbook.
+   * GET /reports/enrollment-payments/export
+   */
+  exportEnrollmentPaymentsExcel: async (
+    params: EnrollmentReportParams,
+  ): Promise<{ blob: Blob; filename: string | null }> => {
+    const response = await apiClient.get<Blob>(
+      "/reports/enrollment-payments/export",
+      { params, responseType: "blob" },
+    );
+    const disposition = String(response.headers?.["content-disposition"] || "");
+    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+    return {
+      blob: response.data,
+      filename: match ? decodeURIComponent(match[1]) : null,
+    };
   },
 
   exportTerminationsMonthlyExcel: async (params: {

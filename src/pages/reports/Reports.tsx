@@ -41,6 +41,7 @@ import {
 import type { DebtorItem, GroupAttendanceReport, GroupRead } from "@/types/api";
 
 import PayersReport from "./PayersReport";
+import EnrollmentPaymentsReport from "./EnrollmentPaymentsReport";
 import {
   BarChart3,
   TrendingUp,
@@ -81,9 +82,9 @@ const formatPercentage = (value?: number | null) => {
 };
 
 const getAttendanceChartColor = (value: number) => {
-  if (value >= 80) return "hsl(142, 71%, 45%)";
-  if (value >= 60) return "hsl(47, 96%, 53%)";
-  return "hsl(349, 89%, 60%)";
+  if (value >= 80) return "var(--t-green)";
+  if (value >= 60) return "var(--t-amber)";
+  return "var(--t-red)";
 };
 
 export default function Reports() {
@@ -1816,12 +1817,12 @@ export default function Reports() {
                     {
                       key: "contracts",
                       label: t("contractsOpened"),
-                      color: "hsl(221, 83%, 53%)",
+                      color: "var(--chart-1)",
                     },
                     {
                       key: "terminations",
                       label: t("terminationsCount"),
-                      color: "hsl(349, 89%, 60%)",
+                      color: "var(--t-red)",
                     },
                   ]}
                   data={(monthlyReportData?.data?.items ?? []).map((item) => ({
@@ -1911,6 +1912,8 @@ export default function Reports() {
               </TableBody>
             </Table>
           </Card>
+
+          <EnrollmentPaymentsReport year={monthlyYear} />
         </motion.div>
       )}
 
