@@ -3,8 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   CalendarRange,
   Download,
   ExternalLink,
@@ -71,7 +69,6 @@ type DetailTab =
 
 const fmt = (value: number | null | undefined) =>
   new Intl.NumberFormat("ru-RU").format(Math.round(Number(value) || 0));
-const fmtSigned = (value: number) => (value > 0 ? `+${fmt(value)}` : fmt(value));
 const thousands = (fee: number) => fmt(fee / 1000);
 
 const errorDetail = (error: any): string | null => {
@@ -241,7 +238,6 @@ export default function EnrollmentPaymentsReport({ year }: { year: number }) {
 
   const received = totals?.received_amount ?? 0;
   const expected = totals?.expected_amount ?? 0;
-  const difference = totals?.difference ?? 0;
   const coverage = expected > 0 ? Math.min(100, Math.round((received / expected) * 100)) : 0;
   const tariffTotal =
     (totals?.fee_800000_count ?? 0) +
@@ -383,7 +379,7 @@ export default function EnrollmentPaymentsReport({ year }: { year: number }) {
       )}
 
       {/* --------------------------------------------------------------- KPIs */}
-      <div className={cn("grid gap-4 md:grid-cols-2 xl:grid-cols-4", isFetching && "opacity-70")}>
+      <div className={cn("grid gap-4 md:grid-cols-2 xl:grid-cols-3", isFetching && "opacity-70")}>
         <Card tone="blue" lift>
           <CardContent className="space-y-3 p-5">
             <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -404,30 +400,6 @@ export default function EnrollmentPaymentsReport({ year }: { year: number }) {
               <div className="text-xs text-muted-foreground">
                 {coverage}% · {t("epExpected")}: {fmt(expected)}
               </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card tone={difference < 0 ? "red" : "green"} lift>
-          <CardContent className="space-y-3 p-5">
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              {t("epDifference")}
-              {difference < 0 ? (
-                <ArrowDownRight className="h-4 w-4 text-red-500" />
-              ) : (
-                <ArrowUpRight className="h-4 w-4 text-green-500" />
-              )}
-            </div>
-            <div
-              className={cn(
-                "text-2xl font-bold tabular-nums",
-                difference < 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400",
-              )}
-            >
-              {fmtSigned(difference)}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {t("epReceived")} − {t("epExpected")}
             </div>
           </CardContent>
         </Card>
@@ -536,7 +508,6 @@ export default function EnrollmentPaymentsReport({ year }: { year: number }) {
                 <TableHead className={numHead}>{t("epOtherFees")}</TableHead>
                 <TableHead className={numHead}>{t("epExpected")}</TableHead>
                 <TableHead className={numHead}>{t("epReceived")}</TableHead>
-                <TableHead className={numHead}>{t("epDifference")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -565,11 +536,6 @@ export default function EnrollmentPaymentsReport({ year }: { year: number }) {
                     <TableCell className={numCell}>{fmt(m.other_fee_count)}</TableCell>
                     <TableCell className={numCell}>{fmt(m.expected_amount)}</TableCell>
                     <TableCell className={numCell}>{fmt(m.received_amount)}</TableCell>
-                    <TableCell
-                      className={cn(numCell, m.difference < 0 && "text-red-600 dark:text-red-400")}
-                    >
-                      {fmtSigned(m.difference)}
-                    </TableCell>
                   </TableRow>
                 );
               })}
@@ -589,11 +555,6 @@ export default function EnrollmentPaymentsReport({ year }: { year: number }) {
                   <TableCell className={numCell}>{fmt(totals.other_fee_count)}</TableCell>
                   <TableCell className={numCell}>{fmt(totals.expected_amount)}</TableCell>
                   <TableCell className={numCell}>{fmt(totals.received_amount)}</TableCell>
-                  <TableCell
-                    className={cn(numCell, totals.difference < 0 && "text-red-600 dark:text-red-400")}
-                  >
-                    {fmtSigned(totals.difference)}
-                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
