@@ -83,7 +83,6 @@ import {
 } from "@/lib/name-utils";
 import { formatCurrency, formatNumber } from "@/lib/format-utils";
 import { usePermissions } from "@/hooks/usePermissions";
-import { DatePicker } from "@/components/ui/date-picker";
 
 const normalizeSessionForUi = (
   session:
@@ -1103,11 +1102,15 @@ export default function CoachPanel() {
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
-                <DatePicker
-                  value={selectedDate}
-                  onChange={(value) => value && setSelectedDate(value)}
-                  className="h-auto min-w-0 flex-1 justify-center rounded-xl px-3 py-2 text-base"
-                />
+                <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border bg-background px-3 py-2">
+                  <Calendar className="w-5 h-5 shrink-0 text-muted-foreground" />
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    className="min-w-0 flex-1 bg-transparent text-center text-foreground outline-none"
+                  />
+                </div>
                 <Button
                   variant="outline"
                   size="icon"

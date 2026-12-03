@@ -1,20 +1,11 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { PickerInput, type PickerInputType } from "@/components/ui/date-picker"
-
-const PICKER_TYPES = new Set<string | undefined>(["date", "time", "datetime-local"])
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
-    // Dates and times use our own calendar / time picker, not the browser's.
-    if (PICKER_TYPES.has(type)) {
-      return (
-        <PickerInput ref={ref} type={type as PickerInputType} className={className} {...props} />
-      )
-    }
     return (
       <input
         type={type}

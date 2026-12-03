@@ -73,7 +73,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CloneContractDialog } from "@/components/timetable/CloneContractDialog";
-import { DatePicker } from "@/components/ui/date-picker";
 
 const getStatusBadge = (status: string) => {
   const styles: { [key: string]: string } = {
@@ -1653,12 +1652,17 @@ export default function StudentDetailPage() {
                 <span className="text-xs text-red-500">*</span>
               </label>
 
-              <DatePicker
+              <input
                 id="terminated_at"
-                withTime
+                type="datetime-local"
                 value={terminatedAt}
-                onChange={setTerminatedAt}
-                className="h-11 rounded-xl px-4 text-base sm:text-sm"
+                onChange={(e) => setTerminatedAt(e.target.value)}
+                className="
+                  h-11 w-full rounded-xl border border-border bg-background px-4
+                  text-base text-foreground shadow-sm outline-none transition
+                  [color-scheme:light] dark:[color-scheme:dark] sm:text-sm
+                  focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/40
+                "
               />
             </div>
           </div>
